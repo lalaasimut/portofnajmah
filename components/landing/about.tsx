@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import { About as AboutType } from '@/types';
 import { Card, CardContent } from '@/components/ui/card';
+import Image from 'next/image';
 
 export function About() {
   const [about, setAbout] = useState<AboutType | null>(null);
@@ -51,9 +52,39 @@ export function About() {
             >
               <Card className="mb-8">
                 <CardContent className="p-8">
-                  <p className="text-lg text-gray-700 leading-relaxed">
-                    {about?.bio_text || 'Welcome to my portfolio! I am a passionate developer.'}
-                  </p>
+                  <div className="flex flex-col md:flex-row gap-8 items-center">
+                    {/* Profile Photo */}
+                    <motion.div
+                      initial={{ opacity: 0, x: -20 }}
+                      whileInView={{ opacity: 1, x: 0 }}
+                      transition={{ duration: 0.6, delay: 0.3 }}
+                      viewport={{ once: true }}
+                      className="flex-shrink-0"
+                    >
+                      <div className="relative w-48 h-48 md:w-56 md:h-56 rounded-full overflow-hidden ring-4 ring-sky-200 shadow-xl">
+                        <Image
+                          src="/images/nayla.jpeg"
+                          alt="Profile Photo"
+                          fill
+                          className="object-cover"
+                          priority
+                        />
+                      </div>
+                    </motion.div>
+
+                    {/* Bio Text */}
+                    <motion.div
+                      initial={{ opacity: 0, x: 20 }}
+                      whileInView={{ opacity: 1, x: 0 }}
+                      transition={{ duration: 0.6, delay: 0.4 }}
+                      viewport={{ once: true }}
+                      className="flex-1"
+                    >
+                      <p className="text-lg text-gray-700 leading-relaxed">
+                        {about?.bio_text || 'Welcome to my portfolio! I am a passionate developer.'}
+                      </p>
+                    </motion.div>
+                  </div>
                 </CardContent>
               </Card>
             </motion.div>

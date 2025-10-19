@@ -23,7 +23,7 @@ export function Hero() {
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.8, delay: 0.2 }}
           >
-            Welcome to My Portfolio
+            Hi, I'm ɴᴀᴊᴍᴀʜ ɴᴀʏʟᴀ
           </motion.h1>
           
           <motion.p

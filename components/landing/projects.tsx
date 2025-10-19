@@ -4,24 +4,40 @@ import { motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import { Project } from '@/types';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ExternalLink } from 'lucide-react';
+import { ExternalLink, RefreshCw } from 'lucide-react';
 import Image from 'next/image';
 
 export function Projects() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+
+  const fetchProjects = async () => {
+    try {
+      const res = await fetch('/api/projects');
+      const data = await res.json();
+      if (data.data) {
+        setProjects(data.data);
+      }
+    } catch (error) {
+      console.error('Failed to fetch projects:', error);
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  };
 
   useEffect(() => {
-    fetch('/api/projects')
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.data) {
-          setProjects(data.data);
-        }
-        setLoading(false);
-      })
-      .catch(() => setLoading(false));
+    fetchProjects();
+    // Auto refresh every 30 seconds
+    const interval = setInterval(fetchProjects, 30000);
+    return () => clearInterval(interval);
   }, []);
+
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    await fetchProjects();
+  };
 
   if (loading) {
     return (
@@ -40,9 +56,19 @@ export function Projects() {
           transition={{ duration: 0.6 }}
           viewport={{ once: true }}
         >
-          <h2 className="text-4xl md:text-5xl font-bold text-center mb-12 bg-gradient-to-r from-sky-400 to-blue-600 bg-clip-text text-transparent">
-            My Projects
-          </h2>
+          <div className="flex items-center justify-center gap-4 mb-12">
+            <h2 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-sky-400 to-blue-600 bg-clip-text text-transparent">
+              My Projects
+            </h2>
+            <button
+              onClick={handleRefresh}
+              disabled={refreshing}
+              className="p-2 hover:bg-sky-100 rounded-full transition-colors disabled:opacity-50"
+              title="Refresh projects"
+            >
+              <RefreshCw size={20} className={`text-sky-500 ${refreshing ? 'animate-spin' : ''}`} />
+            </button>
+          </div>
 
           {projects.length === 0 ? (
             <p className="text-center text-gray-600">No projects yet. Check back soon!</p>
